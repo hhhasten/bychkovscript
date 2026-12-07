@@ -207,7 +207,7 @@ public class Parser
             }
         }
         
-        if (modifier.Type == TokenType.Const)
+        if (modifier.Type == TokenType.Const && value is null)
         {
             throw new Exception($"SyntaxError: Ти оголосив константу '{name.Value}' і тепер не даєщ їй значення?" +
                                 $" Навіщо вона тоді існує? Заради галочки? Якщо ти хочеш заробляти 5000 баксів у конверті," +
