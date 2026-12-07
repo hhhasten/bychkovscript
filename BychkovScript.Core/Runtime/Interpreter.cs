@@ -466,6 +466,15 @@ public class Interpreter(Environment env)
         object? indexValue = Evaluate(node.IndexAccess.Index);
         object? newValue = Evaluate(node.Value);
 
+        if (node.IndexAccess.Target is VariableNode targetVar)
+        {
+            TypeInfo? declared = Env.GetDeclaredType(targetVar.Name);
+            if (declared?.BaseType.Type == TokenType.TypeList && declared.ElementType is not null)
+            {
+                ValidateType(new TypeInfo(declared.ElementType), newValue);
+            }
+        }
+
         if (target is not List<object?> list)
         {
             throw new Exception("RuntimeError: Ти намагаєшся взяти індекс не зі списку, а чорт знає звідки");
