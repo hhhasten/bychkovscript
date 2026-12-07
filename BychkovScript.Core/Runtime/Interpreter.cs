@@ -80,7 +80,7 @@ public class Interpreter(Environment env)
         
         bool isConst = node.Modifier.Type == TokenType.Const;
         
-        Env.DeclareVariable(node.Identifier.Value, evalValue, isConst);
+        Env.DeclareVariable(node.Identifier.Value, evalValue, isConst, node.DataType);
         
         return null;
     }
@@ -277,6 +277,13 @@ public class Interpreter(Environment env)
     object? EvaluateAssignment(AssignmentNode node)
     {
         object? value = Evaluate(node.Value);
+
+        TypeInfo? declared = Env.GetDeclaredType(node.Identifier.Value);
+
+        if (declared is not null)
+        {
+            ValidateType(declared, value!);
+        }
         
         Env.AssignVariable(node.Identifier.Value, value!);
     
@@ -311,7 +318,11 @@ public class Interpreter(Environment env)
         for (int i = 0; i < argValues.Count; i++)
         {
             ValidateType(func.Declaration.Parameters[i].Type, argValues[i]);
-            callEnv.DeclareVariable(func.Declaration.Parameters[i].Name.Value, argValues[i]!, false);
+            callEnv.DeclareVariable(
+                func.Declaration.Parameters[i].Name.Value, 
+                argValues[i]!, 
+                false, 
+                func.Declaration.Parameters[i].Type);
         }
         
         Environment previousEnv = Env;
@@ -370,7 +381,11 @@ public class Interpreter(Environment env)
         Environment callEnv = new Environment(func.Closure);
         for (int i = 0; i < argValues.Count; i++)
         {
-            callEnv.DeclareVariable(func.Declaration.Parameters[i].Name.Value, argValues[i]!, false);
+            callEnv.DeclareVariable(
+                func.Declaration.Parameters[i].Name.Value, 
+                argValues[i]!,
+                false, 
+                func.Declaration.Parameters[i].Type);
         }
         
         Environment previousEnv = Env;

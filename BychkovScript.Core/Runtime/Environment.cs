@@ -1,12 +1,14 @@
+using BychkovScript.Core.AST;
+
 namespace BychkovScript.Core.Runtime;
 
 public class Environment(Environment? parent = null)
 {
-    record Variable(object? Value, bool IsConstant);
+    record Variable(object? Value, bool IsConstant, TypeInfo? DeclaredType);
 
     readonly Dictionary<string, Variable> _variables = new();
 
-    public void DeclareVariable(string name, object? value, bool isConstant)
+    public void DeclareVariable(string name, object? value, bool isConstant, TypeInfo? declaredType = null)
     {
         if (_variables.ContainsKey(name))
         {
@@ -15,7 +17,7 @@ public class Environment(Environment? parent = null)
                                 $"Май повагу до пам'яті, вона зараз дорога");
         }
 
-        _variables[name] = new Variable(value, isConstant);
+        _variables[name] = new Variable(value, isConstant, declaredType);
     }
     
     public object? GetVariable(string name)
@@ -28,6 +30,16 @@ public class Environment(Environment? parent = null)
 
         throw new Exception($"RuntimeError: Змінну '{name}' не знайдено! Чекав 'undefined', як у своєму улюбленому джаваскріпті? " +
                             $"У нас тут строгий лексичний скоуп, а не прохідний двір. Оголоси її спочатку і не грай на нервах");
+    }
+
+    public TypeInfo? GetDeclaredType(string name)
+    {
+        if (_variables.TryGetValue(name, out var variable))
+        {
+            return variable.DeclaredType;
+        }
+
+        return parent?.GetDeclaredType(name);
     }
     
     public void AssignVariable(string name, object value)
