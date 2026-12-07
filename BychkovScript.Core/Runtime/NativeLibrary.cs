@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace BychkovScript.Core.Runtime;
 
 public static class NativeLibrary
@@ -33,15 +35,18 @@ public static class NativeLibrary
         
         env.DeclareVariable("toInt!", new Interpreter.NativeFunction(1, args => 
         {
-            if (args[0] is string strVal && int.TryParse(strVal, out int parsedVal))
+            if (args[0] is string strVal 
+                && double.TryParse(
+                    strVal, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedVal))
             {
-                return parsedVal;
+                return Math.Truncate(parsedVal);
             }
             throw new Exception("RuntimeError: Не вдалося конвертувати str в int.");
         }), isConstant: true);
         env.DeclareVariable("toFloat!", new Interpreter.NativeFunction(1, args => 
         {
-            if (args[0] is string strVal && float.TryParse(strVal, out float parsedVal))
+            if (args[0] is string strVal 
+                && double.TryParse(strVal.Replace(',', '.'),NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedVal))
             {
                 return parsedVal;
             }
